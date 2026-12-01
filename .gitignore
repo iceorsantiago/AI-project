@@ -1,0 +1,5 @@
+_backup/
+chat_stacks.txt
+~$*
+__pycache__/
+.venv/
