@@ -1,0 +1,7 @@
+langchain-core
+langchain-ollama
+langgraph
+pydantic
+opencv-python
+pillow
+numpy
