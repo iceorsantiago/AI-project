@@ -1,5 +1,6 @@
 # Python
 .venv/
+.venv-agents/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/

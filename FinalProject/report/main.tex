@@ -1,0 +1,446 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\begin{document}
+
+\title{StackScout: An LLM Agent that Triages\\Focus-Stacking Photo Series for Insect Macrophotography}
+
+\author{\IEEEauthorblockN{Bryan Omar Amaya Montoya and Santiago Fernando Aispur Paredes}
+\IEEEauthorblockA{School of Mathematical and Computational Sciences, Yachay Tech University, Urcuqu\'i, Ecuador\\
+Course: Intelligent Agents --- Final project (Option B)}}
+
+\maketitle
+
+\begin{abstract}
+Focus stacking merges a series of macro photographs, each sharp at a different depth, into one image
+that is sharp throughout. A biologist at Yachay Tech shoots one series per view of each arthropod and
+merges them in PICOLAY, but a faulty series (the specimen moved, two views were mixed, or the focus
+sweep stopped early) is found only after stacking. We present StackScout, a LangGraph agent that
+triages every series before stacking. Three image tools measure each series in parallel; a local
+open-weight LLM (Qwen2.5 7B, Q4, via Ollama) routes it to \emph{stack}, \emph{ask the biologist} or
+\emph{reshoot} with validated JSON and its reasons; a human-in-the-loop step pauses the graph for the
+biologist's answer, and a final node writes her report. On 17 test cases built from 7 real series
+of two specimens, a few-shot router at temperature 0.1 reached 76.5\% accuracy with identical answers
+over three runs, against 58.8\% zero-shot; chain-of-thought added latency but no accuracy. Its only
+errors were short series sent to \emph{stack}. A vector memory of past decisions lowered accuracy to
+70.6\% and, after a fix, 52.9\%, which we analyse as a documented failure.
+\end{abstract}
+
+\begin{IEEEkeywords}
+LLM agents, LangGraph, focus stacking, human-in-the-loop, macrophotography, open-weight models
+\end{IEEEkeywords}
+
+\section{Introduction}
+In insect macrophotography the depth of field is a fraction of a millimetre, so a single photograph
+cannot show a whole specimen in focus. Focus stacking solves this: the camera takes a \emph{series}
+of shots while the focus moves step by step, and software such as PICOLAY~\cite{picolay} fuses the
+sharpest regions of every shot. The biologist whose collection we use photographs each arthropod from
+several views (frontal, dorsal, ventral, lateral), 20--60 JPGs per series. The series are separated by
+hand, and three faults are common: the specimen moved during the sweep, frames of two views ended up
+in one series, or the sweep stopped before covering the whole body. Each is visible only in the
+stacked result, after the stacking time has been spent.
+
+StackScout checks every series \emph{before} stacking and decides what to do with it: stack it, ask
+the biologist, or reshoot it, giving its reasons in plain language. The problem suits an agent
+rather than a fixed script: the evidence is several noisy measurements, the borderline cases need a
+person, and the output is both a decision and an explanation. Our contributions are (i)~a LangGraph
+workflow with parallel image tools, an LLM router with validated JSON, a retry loop, vector memory
+and a human-in-the-loop interrupt, running fully on a laptop; (ii)~a 17-case test set from two real
+specimens that covers all three routes; and (iii)~three experiments on inference parameters,
+prompting strategies and agent designs, including an honest analysis of a design choice that hurt.
+
+\section{Related Work}
+\textbf{Focus measures.} Sharpness in shape-from-focus and autofocus is usually measured with
+derivative-based operators; the variance of the Laplacian is a standard, cheap and robust
+choice~\cite{pechpacheco2000,pertuz2013}. Our \code{focus\_stats} tool uses it per shot and per
+image tile.
+
+\textbf{Prompting.} Large language models can learn a task from a few examples in the
+prompt~\cite{brown2020}, and asking for intermediate reasoning steps (chain-of-thought) improves
+multi-step reasoning~\cite{wei2022}. Experiment E2 tests whether either helps a small open model
+classify image measurements.
+
+\textbf{LLM agents and memory.} ReAct interleaves reasoning with tool actions~\cite{yao2023};
+retrieval-augmented generation conditions the model on retrieved items~\cite{lewis2020}, and
+generative agents keep a memory stream of past events retrieved by relevance~\cite{park2023}. Our
+router retrieves similar past decisions in the same spirit. \textbf{Human in the loop.} Interactive
+machine learning keeps a person in the decision loop where the model is uncertain~\cite{amershi2014};
+our \emph{ask} route does this for doubtful series. We know of no prior LLM agent for focus-stack
+quality control; existing stacking tools such as PICOLAY fuse whatever series they are given.
+
+\section{System Design}
+
+\subsection{Architecture}
+Fig.~\ref{fig:arch} shows the workflow, built as a LangGraph \code{StateGraph}~\cite{langgraph}
+with LangChain components~\cite{langchain}. It follows the course's reference pipeline: the
+environment is the specimen folder, tools read it, the LLM reasons over their output, and the actions
+are a route per series plus a report.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  node distance=5mm and 5mm, font=\footnotesize,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=11mm, text width=22mm, inner sep=2pt},
+  llm/.style={box, fill=black!8, thick},
+  rt/.style={draw, rounded corners=2pt, align=center, minimum height=5mm, text width=23mm, inner sep=1.5pt},
+  ar/.style={-{Stealth[length=2mm]}, semithick}]
+\node[box] (seg) {\textbf{segment}\\series = sub-folders or EXIF gaps $>$20\,s};
+\node[box, right=of seg] (ana) {\textbf{analyze}\\RunnableParallel: EXIF $\|$ focus $\|$ motion};
+\node[llm, right=of ana] (route) {\textbf{route} (LLM)\\few-shot + memory\\$\rightarrow$ Pydantic JSON};
+\node[rt, right=12mm of route, yshift=9mm] (st) {\textbf{stack} $\rightarrow$ PICOLAY queue};
+\node[rt, below=1.5mm of st] (ask) {\textbf{ask} $\rightarrow$ question (LLM)};
+\node[rt, below=1.5mm of ask] (rs) {\textbf{reshoot} $\rightarrow$ list};
+\node[rt, below=1.5mm of rs, dashed] (sk) {\textbf{skip} (3 invalid JSON)};
+\node[rt, above=1.5mm of st] (hu) {\textbf{human}: \code{interrupt()}};
+\node[box, right=12mm of ask, yshift=-3mm, text width=13mm] (nx) {\textbf{next}};
+\node[llm, right=of nx] (rep) {\textbf{report} (LLM)\\Markdown, Spanish};
+\draw[ar] (seg) -- (ana);
+\draw[ar] (ana) -- (route);
+\foreach \t in {st,ask,rs,sk} \draw[ar] (route.east) -- (\t.west);
+\draw[ar] (ask.north east) to[out=60,in=-60] node[right, font=\scriptsize]{interactive} (hu.south east);
+\foreach \t in {st,ask,rs,sk} \draw[ar] (\t.east) -- (nx.west);
+\draw[ar] (hu.east) -| (nx.north);
+\draw[ar] (nx) -- (rep);
+\draw[ar] (route.south) to[out=-120,in=-60,looseness=4] node[below=-1pt, font=\scriptsize]{retry: invalid JSON, $\le$2} (route.south east);
+\draw[ar] (nx.south) |- ++(0,-19mm) -| node[pos=0.25, below, font=\scriptsize]{more series} (route.south west);
+\draw[ar] (ana.north) to[out=30,in=150] node[above, font=\scriptsize]{no series} (rep.north);
+\end{tikzpicture}
+\caption{StackScout's LangGraph workflow: 10 nodes over one typed state. Conditional edges choose
+the route; two loops iterate over series and retry invalid JSON. Shaded nodes call the LLM.}
+\label{fig:arch}
+\end{figure*}
+
+\subsection{State, nodes and edges}
+The typed state (\code{TypedDict}) holds the folder, the series and their identifiers, the measured
+features, the index of the series being routed, a retry counter and the last error, the list of
+decisions, the report and an \code{interactive} flag. Each node returns only the keys it changes.
+\code{segment} finds the series (one per sub-folder; otherwise the shots are sorted by EXIF capture
+time and cut at gaps over 20\,s). \code{analyze} measures every series. A conditional edge then goes
+to \code{report} if no series was found, else to \code{route}. After \code{route}, the conditional
+edge \code{after\_route} picks \code{stack}, \code{ask} or \code{reshoot}. If the model's output fails
+validation, it returns to \code{route} with the error message added to the prompt, at most two times,
+and then to \code{skip}, which records the series as an error instead of dropping it. In interactive
+mode \code{ask} leads to \code{human}, which calls LangGraph's \code{interrupt()}: the graph stops,
+its state is checkpointed, and the biologist's answer (stack, reshoot or pending, with an optional
+note) resumes it through
+\code{Command(resume=\ldots)}. \code{next} loops back to \code{route} until every series is done;
+\code{report} closes the run.
+
+\subsection{Tools}
+Three Python tools (OpenCV) measure a series; a \code{RunnableParallel} runs them as branches and
+merges their outputs into one JSON object. \code{exif\_stats} returns the number of shots and the
+capture time span. \code{focus\_stats} decodes each JPG at 1/8 resolution and computes the variance of
+the Laplacian per shot~\cite{pechpacheco2000}; shots under 35\% of the sharpest one count as blurry.
+It also splits the frame into an $8\times8$ grid and reports \emph{coverage}, the share of tiles that
+reach 25\% of the sharpest tile in at least one shot. \code{motion\_stats} computes the mean absolute
+difference between consecutive frames at $160\times106$ pixels and counts \emph{jumps}, differences
+above $3\times$ the median plus 5 grey levels, which signal a moved specimen or mixed views.
+
+\subsection{Prompts, memory and models}
+Three \code{ChatPromptTemplate}s define the router, the question to the biologist and the report,
+each with a system role, variables and an output format. The router is the sequential LCEL chain
+\code{prompt | ChatOllama | PydanticOutputParser}; the Pydantic model requires a route among the
+three, a confidence in $[0,1]$ and a list of reasons. Its system prompt describes the routes and
+includes three examples, one per route, measured on a series held out from the test set. A
+chain-of-thought variant adds three explicit checks (enough shots? high coverage? large jumps?)
+written into a \code{reasoning} field before the route. The question and report chains are
+\code{prompt | ChatOllama | StrOutputParser} followed by a cleaning step.
+
+Fig.~\ref{fig:prompt} shows the router's system prompt and a validated output.
+
+\begin{figure}[t]
+\centering
+\fbox{\begin{minipage}{0.95\columnwidth}\scriptsize\ttfamily
+\textbf{system:} You triage focus-stacking photo series of insects before they are stacked in PICOLAY.
+Decide one route: 'stack' (series is complete and steady), 'ask' (doubtful, e.g.\ large jumps between
+frames: the specimen moved or two views are mixed, so ask the biologist), 'reshoot' (unusable: too few
+shots or most of the body never in focus).\\
+Examples: Input: \{"n\_shots": 3, "sharp\_shots": 3, "blurry\_shots": 0, "coverage": 0.09, "jumps": 0\}
+Output: \{"route": "reshoot", "confidence": 0.9, "reasons": ["sweep stopped early: too few shots, much
+never in focus"]\} \ldots{} (one example per route)\\
+Answer ONLY with JSON matching this format: \{format\_instructions\}\\[2pt]
+\textbf{human:} Similar past decisions (memory): \{memory\}\\
+Series \{series\_id\} measurements: \{features\}\\[2pt]
+\textbf{output:} \{"route": "ask", "confidence": 0.85, "reasons": ["large jump in series: potential
+specimen movement or view mix"]\}
+\end{minipage}}
+\caption{Router prompt (few-shot, abridged) and a validated output from the demo run.}
+\label{fig:prompt}
+\end{figure}
+
+The vector memory embeds a sentence describing each stored case with \code{embeddinggemma} and keeps
+it in a LangChain \code{InMemoryVectorStore}, saved to disk so it persists across runs. Before
+routing, the three most similar stored cases are inserted into the prompt. After the failure analysed
+in Section~\ref{sec:failure}, only labelled decisions (the biologist's answers and notes) are stored.
+The store is reloaded before each lookup and written under a file lock, so the CLI and the web
+interface share one memory.
+
+All inference uses open-weight models via Ollama~\cite{ollama}: Qwen2.5 7B Instruct at Q4
+quantization~\cite{qwen25} for every LLM node and \code{embeddinggemma} for embeddings, on a laptop
+with an 8-core Ryzen 5 7235HS and a 6\,GB RTX 4050 (the 7B model runs about 80\% on the GPU). The
+inference parameters are set per node: the router uses temperature 0.1, top-p 0.9, top-k 20, because
+the same series must always receive the same route; the question and report writers use 0.6, 0.9 and
+40, for natural text addressed to a person. E1 tests this choice.
+
+\subsection{User interfaces}
+StackScout has two front ends over the same graph. The CLI (\code{graph.py}, flag
+\code{--interactive}) prints each node's output and reads the biologist's answer at the interrupt. A
+Streamlit app (\code{app.py}) takes a specimen folder, runs the graph and, when it pauses on an
+\emph{ask}, shows the question, four frames sampled across the series and its measurements, with
+three buttons (stack, reshoot, leave pending) and a note field; the click resumes the graph with
+\code{Command(resume=\ldots)}. It ends with a table of suggested and final routes, the Spanish
+report, and Markdown and JSON downloads.
+
+\section{Experimental Setup}
+
+\subsection{Test set}
+We selected two specimens from the biologist's collection, a spider (sp6) and a beetle (sp26), with
+7 usable series (215 JPGs, 2.5\,GB; RAW files are out of scope). From every series we build up to
+three cases with a known expected route (Table~\ref{tab:testset}): the series as shot; only its first
+3--6 frames, a sweep stopped early; and its first half joined to the second half of another series,
+two views mixed. Real series are labelled \emph{stack}, since the biologist kept and stacked them,
+except one 5-frame run labelled \emph{reshoot}. The three cases of one 19-frame series are held out
+as the few-shot examples, leaving 17 test cases: 5 stack, 6 ask and 6 reshoot. Measurements are
+computed once and stored with the cases, so the experiments time only the LLM.
+Table~\ref{tab:features} shows how the three kinds differ in the tools' output: mixed series stand
+out by their jumps, but partial series differ from real ones almost only in their number of shots.
+
+
+\begin{table}[t]
+\centering
+\caption{Test set: 17 cases from 7 real series}
+\label{tab:testset}
+\begin{tabular}{@{}lllr@{}}
+\toprule
+Kind & Built as & Expected & Cases\\
+\midrule
+real & series as shot & stack (1 reshoot) & 6\\
+partial & first 3--6 frames & reshoot & 5\\
+mixed & half + half of another series & ask & 6\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Tool measurements by case kind: mean (min--max)}
+\label{tab:features}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Measure & real (6) & partial (5) & mixed (6)\\
+\midrule
+Shots & 32.5 (5--46) & 5.6 (5--6) & 31.2 (12--44)\\
+Coverage & 0.23 (0.12--0.48) & 0.22 (0.09--0.47) & 0.30 (0.19--0.52)\\
+Max jump & 7.0 (1.9--20.4) & 6.3 (1.9--20.4) & 31.3 (12.5--52.9)\\
+Jumps & 0 & 0 & 1.5 (1--3)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Metrics and configurations}
+Accuracy is the share of cases whose route equals the expected one; an output that fails validation
+counts as wrong. We also report consistency (the share of cases with the same answer in all three
+runs), invalid-JSON count, mean latency per call or case, and LLM calls per case. E1 runs the
+few-shot router with three configurations from the course specification, deterministic
+(0.1/0.9/20), balanced (0.6/0.9/40) and creative (1.0/0.95/100), three times each. E2 compares
+zero-shot, few-shot and chain-of-thought router prompts at the deterministic setting. E3 compares
+(A)~the router chain alone, one call per case, with (B)~the full LangGraph agent (retry loop, vector
+memory, question and report nodes), run case by case in non-interactive mode with a fresh memory.
+
+\section{Results}
+
+\textbf{E1, inference parameters} (Table~\ref{tab:e1}). The deterministic setting was the most
+accurate (0.765) and gave identical answers in all three runs. Higher temperatures lowered both
+accuracy and consistency. The errors were of one kind: 4 of the 6 reshoot cases, all short partial
+series of 5--6 frames, were routed to \emph{stack}; every stack and ask case was correct. None of the
+153 calls returned invalid JSON (Table~\ref{tab:cm}).
+
+
+\textbf{End-to-end run.} On the full beetle specimen in interactive mode, the agent found three
+series (ignoring a one-frame folder), measured and routed them, paused once for the biologist on an
+\emph{ask}, and printed the report in 19\,s. The same specimen through the Streamlit app gave the
+same routes and also took 19\,s to the pause.
+
+\begin{table}[t]
+\centering
+\caption{E1: router (few-shot) under three parameter settings, 3 runs}
+\label{tab:e1}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Setting & T / top-p / top-k & Acc. & Consistent & Lat. (s)\\
+\midrule
+Deterministic & 0.1 / 0.9 / 20 & \textbf{0.765} & \textbf{100\%} & 2.8\\
+Balanced & 0.6 / 0.9 / 40 & 0.745 & 94\% & 2.7\\
+Creative & 1.0 / 0.95 / 100 & 0.725 & 94\% & 2.6\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{E1 confusion matrix, deterministic setting (run 1; runs 2--3 identical)}
+\label{tab:cm}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Expected $\downarrow$ / predicted $\rightarrow$ & stack & ask & reshoot\\
+\midrule
+stack (5) & \textbf{5} & 0 & 0\\
+ask (6) & 0 & \textbf{6} & 0\\
+reshoot (6) & 4 & 0 & \textbf{2}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{E2, prompting strategies} (Table~\ref{tab:e2}). Three examples raised accuracy by 17.7
+points over zero-shot, which over-used \emph{stack}. Chain-of-thought matched few-shot accuracy and
+took 47\% longer per call, so the agent uses the few-shot prompt.
+
+\begin{table}[t]
+\centering
+\caption{E2: prompting strategies (router, deterministic)}
+\label{tab:e2}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Strategy & Accuracy & Latency (s) & Invalid JSON\\
+\midrule
+Zero-shot & 0.588 & 2.4 & 0\\
+Few-shot (3 examples) & \textbf{0.765} & 2.8 & 0\\
+Chain-of-thought & \textbf{0.765} & 4.1 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{E3, agent strategies} (Table~\ref{tab:e3}). The plain chain routed best. The agent made
+2.4--2.5 LLM calls per case (router, plus a question for \emph{ask} cases and the report) and took
+about three times longer. With a memory that stored its own confident decisions it scored 0.706;
+storing only labelled decisions lowered it to 0.529. Fig.~\ref{fig:summary} summarises the routing
+accuracy of every configuration.
+
+\begin{table}[t]
+\centering
+\caption{E3: plain chain vs.\ LangGraph agent}
+\label{tab:e3}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Design & Success & Calls/case & Lat. (s)\\
+\midrule
+A: LCEL router chain & \textbf{0.765} & 1.0 & 2.6\\
+B: agent, memory of own decisions & 0.706 & 2.4 & 8.0\\
+B: agent, labelled memory only & 0.529 & 2.5 & 8.0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar, width=0.70\columnwidth, height=58mm, xmin=0, xmax=1, bar width=6pt,
+  xlabel={Routing accuracy on 17 cases}, xtick={0,0.2,0.4,0.6,0.8,1},
+  symbolic y coords={Agent+labelled mem.,Agent+own mem.,Chain-of-thought,Zero-shot,Creative,Balanced,Deterministic},
+  ytick=data, y tick label style={font=\footnotesize}, x tick label style={font=\footnotesize},
+  nodes near coords, nodes near coords style={font=\scriptsize}, every node near coord/.append style={xshift=1pt},
+  enlarge y limits=0.08]
+\addplot[fill=black!35, draw=black!70] coordinates {
+ (0.765,Deterministic) (0.745,Balanced) (0.725,Creative) (0.588,Zero-shot)
+ (0.765,Chain-of-thought) (0.706,Agent+own mem.) (0.529,Agent+labelled mem.)};
+\end{axis}
+\end{tikzpicture}
+\caption{Routing accuracy across E1 (mean of 3 runs), E2 and E3. The few-shot deterministic router
+(top) is the reference design.}
+\label{fig:summary}
+\end{figure}
+
+\section{Discussion}
+
+\subsection{Documented failure: self-reinforcing memory}\label{sec:failure}
+\emph{Input:} the partial variant of beetle series \code{run\_DSC04839-04870}: 5 shots, coverage
+0.22, no jumps; expected \emph{reshoot}. \emph{Trace} (nodes visited, from the streamed graph
+updates): \code{segment} $\rightarrow$ \code{analyze} $\rightarrow$ \code{route} $\rightarrow$
+\code{stack} $\rightarrow$ \code{next} $\rightarrow$ \code{report}. \emph{Output:} \emph{stack} with
+confidence 0.9 and the reason ``similar past decisions with fewer shots resulted in stacking''.
+\emph{Cause:} the agent wrote its own decisions with confidence $\ge0.8$ into memory; earlier wrong
+\emph{stack} decisions on short series were retrieved as precedent, so the error reinforced itself.
+\emph{Fix:} the memory now stores only labelled decisions, the biologist's answers from the
+human-in-the-loop step (seeded, in the evaluation, with the three held-out examples). The rerun
+removed the self-reinforcement but lowered accuracy to 0.529: retrieval by embedding similarity over
+sentences full of numbers returned poorly matched cases, and the model copied their reasons, e.g.\
+reporting a ``large jump'' for series with zero jumps. A second, smaller bug appeared in the demo
+rehearsal: the question writer sometimes ran on into a new chat turn with stray tokens; stop
+sequences and a cleaning step fixed it.
+
+\subsection{What the results mean}
+For this task the deciding factor is the prompt, not the agent machinery: a few examples teach a 7B
+model what our measurements mean, while step-by-step reasoning adds cost without accuracy, and
+randomness only adds disagreement. The persistent error, short series sent to \emph{stack}, follows from the measurements
+(Table~\ref{tab:features}): a partial sweep keeps the coverage of its full series (0.22 vs.\ 0.23)
+because the specimen fills a small part of the frame, so only the shot count separates the two, and
+the model weights coverage and steadiness above it; a one-line rule in the prompt
+(``fewer than 10 shots is always reshoot'') or a numeric check before the router would target it.
+The agent's value lies elsewhere: it never loses a series (retry and skip), it asks the biologist
+instead of guessing, and it writes her report. The retry loop never fired, since Qwen2.5 7B produced
+valid JSON in every call, but it remains the safety net for smaller models.
+
+\subsection{Limitations}
+The labels are partly assumed: real series count as accepted because the biologist kept them, and
+the \emph{ask} and \emph{reshoot} cases are constructed from real frames rather than faults found in
+the field. The test set is small (17 cases, 2 specimens), so a single case moves accuracy by about
+6 points. The coverage metric is coarse when the specimen fills a small part of the frame. The memory,
+as built, does not help routing.
+
+\section{Conclusions and Future Work}
+StackScout triages focus-stacking series with a local open-weight LLM and runs end to end on a
+laptop: parallel tools, a validated few-shot router, a retry loop, vector memory, a human-in-the-loop
+pause and a report. The few-shot router at temperature 0.1 is the best design we measured: 76.5\%
+accuracy, fully repeatable, with one error type. Next steps are the biologist's labels for every
+series and more specimens, nearest-neighbour memory over the numeric features instead of embedded
+text, the shot-count rule in the prompt, and calling PICOLAY on the \emph{stack} route. The web
+interface for her answers is already in place (Streamlit).
+
+\section*{Code availability}
+Code, test set and results: \url{https://github.com/iceorsantiago/AI-project} (folder
+\code{FinalProject}); install and run instructions are in its README.
+
+\begin{thebibliography}{99}
+\bibitem{picolay} H.~Cypionka, ``PICOLAY: picture stacking software.'' [Online]. Available: \url{https://www.picolay.de}
+\bibitem{pechpacheco2000} J.~L. Pech-Pacheco, G.~Crist\'obal, J.~Chamorro-Mart\'inez, and J.~Fern\'andez-Valdivia, ``Diatom autofocusing in brightfield microscopy: a comparative study,'' in \emph{Proc. 15th Int. Conf. Pattern Recognition (ICPR)}, vol.~3, 2000, pp.~314--317.
+\bibitem{pertuz2013} S.~Pertuz, D.~Puig, and M.~A. Garcia, ``Analysis of focus measure operators for shape-from-focus,'' \emph{Pattern Recognition}, vol.~46, no.~5, pp.~1415--1432, 2013.
+\bibitem{brown2020} T.~B. Brown \emph{et al.}, ``Language models are few-shot learners,'' in \emph{Advances in Neural Information Processing Systems}, vol.~33, 2020, pp.~1877--1901.
+\bibitem{wei2022} J.~Wei \emph{et al.}, ``Chain-of-thought prompting elicits reasoning in large language models,'' in \emph{Advances in Neural Information Processing Systems}, vol.~35, 2022.
+\bibitem{yao2023} S.~Yao \emph{et al.}, ``ReAct: Synergizing reasoning and acting in language models,'' in \emph{Proc. Int. Conf. Learning Representations (ICLR)}, 2023.
+\bibitem{lewis2020} P.~Lewis \emph{et al.}, ``Retrieval-augmented generation for knowledge-intensive NLP tasks,'' in \emph{Advances in Neural Information Processing Systems}, vol.~33, 2020.
+\bibitem{park2023} J.~S. Park, J.~C. O'Brien, C.~J. Cai, M.~R. Morris, P.~Liang, and M.~S. Bernstein, ``Generative agents: Interactive simulacra of human behavior,'' in \emph{Proc. 36th ACM Symp. User Interface Software and Technology (UIST)}, 2023.
+\bibitem{amershi2014} S.~Amershi, M.~Cakmak, W.~B. Knox, and T.~Kulesza, ``Power to the people: The role of humans in interactive machine learning,'' \emph{AI Magazine}, vol.~35, no.~4, pp.~105--120, 2014.
+\bibitem{qwen25} Qwen Team, ``Qwen2.5 technical report,'' arXiv:2412.15115, 2024.
+\bibitem{langgraph} LangChain, ``LangGraph.'' [Online]. Available: \url{https://github.com/langchain-ai/langgraph}
+\bibitem{langchain} LangChain, ``LangChain.'' [Online]. Available: \url{https://github.com/langchain-ai/langchain}
+\bibitem{ollama} Ollama. [Online]. Available: \url{https://ollama.com}
+\end{thebibliography}
+
+\clearpage
+\appendices
+\section{AI-usage log}
+Generative AI was used for coding and writing, as the course allows; we are responsible for every
+line. \textbf{[Bryan: name the tool used for the first prototype]} --- produced the first prototype
+(\code{tools.py}, \code{prompts.py}, \code{graph.py}); \textbf{[what you changed]}. Claude Code
+(Claude Opus 5.5, Anthropic), 3 Dec 2026 --- reviewed the prototype and found four bugs (a coverage
+metric that could not drop below 0.5, a crash when no series was found, skipped series missing from
+the report, in-place state mutation); added the vector memory, the human-in-the-loop node, the
+zero-shot and chain-of-thought router variants, the test-set builder and the E1--E3 runner, the
+slides (including the app screenshots and the test-set replay) and drafts of this report. We selected the photos, ran every experiment on our laptop,
+checked the results against the raw outputs, and \textbf{[list what you changed]}.
+
+\end{document}

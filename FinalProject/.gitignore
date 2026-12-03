@@ -7,3 +7,7 @@ memory.json
 memory.json.lock
 data/
 data
+report/*.aux
+report/*.log
+report/*.out
+report/main.pdf
