@@ -1,5 +1,6 @@
 <section id="e2">
 <p class="eyebrow">Results · E2 · router, deterministic, 17 cases</p>
+<div class="brand"><svg aria-label="StackScout logo" width="120" height="120" viewBox="0 0 120 120"><path d="M52 34L36 14L24 20M50 40L26 32L12 42M50 46L26 56L14 74M53 52L36 74L30 98M68 34L84 14L96 20M70 40L94 32L108 42M70 46L94 56L106 74M67 52L84 74L90 98" fill="none" stroke="#A31621" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="60" cy="38" r="12" fill="#A31621"/><circle cx="60" cy="74" r="28" fill="#A31621"/><circle cx="60" cy="74" r="17" fill="none" stroke="#F8F1EF" stroke-width="4"/><circle cx="60" cy="74" r="6" fill="#F8F1EF"/></svg><p class="word">StackScout</p></div>
 <h2>Few-shot examples add 18 points; step-by-step adds only time</h2>
 <table>
 <tr><th>Strategy</th><th>Accuracy</th><th>Average latency</th><th>Invalid JSON</th></tr>
@@ -8,6 +9,6 @@
 <tr><td>chain-of-thought</td><td class="num">0.765</td><td class="num">4.1 s</td><td class="num">0</td></tr>
 </table>
 <div class="spacer"></div>
-<p>The examples teach the model what our numbers mean. Writing out the three checks first gave the same accuracy and took 47% longer, so the router uses few-shot.</p>
+<p class="takeaway fragment">The examples teach the model what our numbers mean. Writing out the three checks first gave the same accuracy and took 47% longer, so the router uses few-shot.</p>
 <aside>E2: misma tarea, tres estrategias de prompt. Los tres ejemplos few-shot suben la exactitud de 59 a 77 %: le enseñan al modelo qué significan nuestras medidas. Chain-of-thought, pidiendo que razone los tres chequeos antes de decidir, da la misma exactitud pero tarda casi la mitad más. Elegimos few-shot.</aside>
 </section>

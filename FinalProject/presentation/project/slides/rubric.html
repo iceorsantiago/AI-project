@@ -1,0 +1,23 @@
+<section id="rubric">
+<p class="eyebrow">Under the hood · requirement map</p>
+<div class="brand"><svg aria-label="StackScout logo" width="120" height="120" viewBox="0 0 120 120"><path d="M52 34L36 14L24 20M50 40L26 32L12 42M50 46L26 56L14 74M53 52L36 74L30 98M68 34L84 14L96 20M70 40L94 32L108 42M70 46L94 56L106 74M67 52L84 74L90 98" fill="none" stroke="#A31621" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="60" cy="38" r="12" fill="#A31621"/><circle cx="60" cy="74" r="28" fill="#A31621"/><circle cx="60" cy="74" r="17" fill="none" stroke="#F8F1EF" stroke-width="4"/><circle cx="60" cy="74" r="6" fill="#F8F1EF"/></svg><p class="word">StackScout</p></div>
+<h2>Every requirement, and where it lives</h2>
+<div class="rubric">
+<div class="tile" style="--i:0"><p class="rid">R1</p><h3>Prompt templates</h3><p>router, question, report · prompts.py</p></div>
+<div class="tile" style="--i:1"><p class="rid">R2</p><h3>Few-shot · CoT</h3><p>3 held-out examples, CoT variant</p></div>
+<div class="tile" style="--i:2"><p class="rid">R3</p><h3>Sequential chain</h3><p>prompt | llm | Pydantic parser</p></div>
+<div class="tile" style="--i:3"><p class="rid">R4</p><h3>Parallel chain</h3><p>RunnableParallel of 3 tools</p></div>
+<div class="tile" style="--i:4"><p class="rid">R5</p><h3>Router</h3><p>stack, ask, reshoot edge</p></div>
+<div class="tile" style="--i:5"><p class="rid">R6</p><h3>Memory</h3><p>vector store of her decisions</p></div>
+<div class="tile" style="--i:6"><p class="rid">R7</p><h3>LangGraph</h3><p>10 nodes, typed state, 2 loops</p></div>
+<div class="tile" style="--i:7"><p class="rid">R8</p><h3>Tools</h3><p>EXIF, focus, motion (OpenCV)</p></div>
+<div class="tile" style="--i:8"><p class="rid">R9</p><h3>Structured output</h3><p>RouteDecision, validated JSON</p></div>
+<div class="tile" style="--i:9"><p class="rid">R10</p><h3>Open LLM</h3><p>Qwen2.5 7B Q4 via Ollama</p></div>
+<div class="tile" style="--i:10"><p class="rid">R11</p><h3>Parameters</h3><p>set per node, tested in E1</p></div>
+<div class="tile" style="--i:11"><p class="rid">R12</p><h3>Advanced</h3><p>human in the loop: interrupt</p></div>
+<div class="tile" style="--i:12"><p class="rid">R13</p><h3>UI (bonus)</h3><p>Streamlit app and CLI</p></div>
+<div class="tile extra" style="--i:13"><p class="rid">E1–E3</p><h3>Experiments</h3><p>17 cases, 1 failure traced</p></div>
+<div class="tile extra" style="--i:14"><p class="rid">Docs</p><h3>Deliverables</h3><p>README, IEEE report, AI log</p></div>
+</div>
+<aside>Antes de entrar al detalle, este es el mapa de requisitos para el profesor: los trece requisitos del enunciado y dónde está cada uno en el código. Prompts en prompts.py; la cadena secuencial y el parser Pydantic en el router; RunnableParallel con las tres herramientas; el router con tres rutas como arista condicional; memoria vectorial; un grafo de diez nodos con estado tipado y dos bucles; modelo abierto; parámetros por nodo; human-in-the-loop como técnica avanzada; y la interfaz Streamlit como bonus. Más los tres experimentos y los entregables.</aside>
+</section>

@@ -1,5 +1,6 @@
 <section id="e1">
 <p class="eyebrow">Results · E1 · router, few-shot, 17 cases × 3 runs</p>
+<div class="brand"><svg aria-label="StackScout logo" width="120" height="120" viewBox="0 0 120 120"><path d="M52 34L36 14L24 20M50 40L26 32L12 42M50 46L26 56L14 74M53 52L36 74L30 98M68 34L84 14L96 20M70 40L94 32L108 42M70 46L94 56L106 74M67 52L84 74L90 98" fill="none" stroke="#A31621" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="60" cy="38" r="12" fill="#A31621"/><circle cx="60" cy="74" r="28" fill="#A31621"/><circle cx="60" cy="74" r="17" fill="none" stroke="#F8F1EF" stroke-width="4"/><circle cx="60" cy="74" r="6" fill="#F8F1EF"/></svg><p class="word">StackScout</p></div>
 <h2>Deterministic settings: most accurate and fully repeatable</h2>
 <table>
 <tr><th>Config</th><th>T / top-p / top-k</th><th>Accuracy (mean)</th><th>3 runs</th><th>Same answer in all 3 runs</th></tr>
@@ -8,6 +9,6 @@
 <tr><td>creative</td><td class="num">1.0 / 0.95 / 100</td><td class="num">0.725</td><td class="num">0.71 0.71 0.76</td><td class="num">94%</td></tr>
 </table>
 <div class="spacer"></div>
-<p>Every error is the same kind: 4 of 6 short series (5–6 frames, expected reshoot) were sent to stack. All 5 stack and all 6 ask cases were right. 0 invalid JSON in 153 calls; about 2.7 s per call.</p>
+<p class="takeaway fragment">Every error is the same kind: 4 of 6 short series (5–6 frames, expected reshoot) were sent to stack. All 5 stack and all 6 ask cases were right. 0 invalid JSON in 153 calls; about 2.7 s per call.</p>
 <aside>E1: el mismo nodo router con tres configuraciones, tres veces cada una. La determinista tiene la mejor exactitud, 76,5 %, y da exactamente la misma respuesta en las tres corridas; las otras bajan y cambian de respuesta. Por eso el router usa temperatura 0,1. Todos los errores son del mismo tipo: series cortas, de 5 o 6 fotos, que deberían repetirse y el modelo manda a apilar. Ningún JSON inválido.</aside>
 </section>

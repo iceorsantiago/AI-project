@@ -1,9 +1,10 @@
 <section id="memory">
 <p class="eyebrow">Memory and advanced technique · R6, R12</p>
+<div class="brand"><svg aria-label="StackScout logo" width="120" height="120" viewBox="0 0 120 120"><path d="M52 34L36 14L24 20M50 40L26 32L12 42M50 46L26 56L14 74M53 52L36 74L30 98M68 34L84 14L96 20M70 40L94 32L108 42M70 46L94 56L106 74M67 52L84 74L90 98" fill="none" stroke="#A31621" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="60" cy="38" r="12" fill="#A31621"/><circle cx="60" cy="74" r="28" fill="#A31621"/><circle cx="60" cy="74" r="17" fill="none" stroke="#F8F1EF" stroke-width="4"/><circle cx="60" cy="74" r="6" fill="#F8F1EF"/></svg><p class="word">StackScout</p></div>
 <h2>It remembers her decisions and asks when in doubt</h2>
 <div class="cards two">
-<div class="card"><p class="req">R6 · vector memory</p><h3>Her decisions, across runs</h3><p>Each answer from the biologist is embedded with embeddinggemma and kept in a LangChain vector store, saved to memory.json. Only labelled decisions are stored (see the failure slide).</p><p>Before routing, the router sees the 3 most similar past cases.</p></div>
-<div class="card"><p class="req">R12 · human in the loop</p><h3>The graph pauses on “ask”</h3><p>A second chain writes the question in Spanish with two options. LangGraph interrupt stops the run; her answer, stack or reshoot, resumes it with Command(resume=…).</p><p>Her answer also goes into memory.</p></div>
+<div class="card"><p class="req">R6 · vector memory</p><h3>Her decisions, across runs</h3><p>Each answer from the biologist, with her optional note, is embedded with embeddinggemma and saved to memory.json, shared by the app and the CLI. Only labelled decisions are stored.</p><p>Before routing, the router sees the 3 most similar past cases.</p></div>
+<div class="card"><p class="req">R12 · human in the loop</p><h3>The graph pauses on “ask”</h3><p>A second chain writes the question in Spanish with two options. LangGraph interrupt stops the run; her answer (stack, reshoot or pending) resumes it with Command(resume=…).</p><p>Her answer also goes into memory.</p></div>
 </div>
 <aside>La memoria es vectorial: solo se guardan las respuestas de la bióloga (decisiones etiquetadas) con embeddings de embeddinggemma, y el router recibe los tres casos más parecidos. La técnica avanzada es human-in-the-loop: cuando la ruta es ask, el grafo se detiene con interrupt, la bióloga responde y el grafo continúa. Su respuesta también entra a la memoria, así que el agente aprende sus criterios con el uso.</aside>
 </section>

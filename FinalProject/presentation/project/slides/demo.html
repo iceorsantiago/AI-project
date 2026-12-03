@@ -1,10 +1,20 @@
 <section id="demo" class="dark">
-<p class="eyebrow">Live demo</p>
+<p class="eyebrow">Live demo · try it yourself</p>
+<div class="hero">
+<svg class="mark mark-sm" aria-label="StackScout logo" width="120" height="120" viewBox="0 0 120 120"><path d="M52 34L36 14L24 20M50 40L26 32L12 42M50 46L26 56L14 74M53 52L36 74L30 98M68 34L84 14L96 20M70 40L94 32L108 42M70 46L94 56L106 74M67 52L84 74L90 98" fill="none" stroke="#F5B971" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="60" cy="38" r="12" fill="#E03A45"/><circle cx="60" cy="74" r="28" fill="#E03A45"/><circle cx="60" cy="74" r="17" fill="none" stroke="#FFF4F2" stroke-width="4"/><circle cx="60" cy="74" r="6" fill="#FFF4F2"/></svg>
+<div class="hero-text">
 <h2>One specimen, end to end</h2>
-<p class="code">.venv/bin/python src/graph.py \
-  "data/47f sp26 escarabajo monocrepidius" --interactive</p>
-<p>Beetle sp26: three series are found and measured, each one gets a route with its reasons, a doubtful one pauses for the biologist’s answer, and the report comes out in Spanish.</p>
+<p class="tagline">Know before you stack.</p>
+</div>
+</div>
+<div class="split">
+<div class="stack-col"><p class="eyebrow">App</p><p class="code">.venv/bin/python -m streamlit \
+  run src/app.py</p></div>
+<div class="stack-col"><p class="eyebrow">Command line</p><p class="code">.venv/bin/python src/graph.py \
+  "data/47f sp26 escarabajo
+   monocrepidius" --interactive</p></div>
+</div>
 <div class="spacer"></div>
-<p class="note">Code and results: github.com/iceorsantiago/AI-project, folder FinalProject</p>
-<aside>Demo en vivo: corremos el agente sobre el escarabajo. Encuentra tres series (ignora una carpeta con una sola foto), las mide, decide una ruta para cada una y, si alguna es dudosa, se detiene y nos pregunta. Al final imprime el reporte en español. Si piden un cambio en vivo: cambiar el modelo es la variable STACKSCOUT_MODEL; agregar una ruta es una entrada en el Literal de RouteDecision, un nodo y una arista.</aside>
+<p class="note">Code, results and report: github.com/iceorsantiago/AI-project, folder FinalProject</p>
+<aside>Demo en vivo: corremos el agente sobre el escarabajo, en la app o en la terminal. Encuentra tres series, las mide, decide una ruta para cada una y, si alguna es dudosa, se detiene y nos pregunta. Respondemos como la bióloga y sale el reporte en español. Si piden un cambio en vivo: cambiar el modelo es la variable STACKSCOUT_MODEL; agregar una ruta es una entrada en el Literal de RouteDecision, un nodo y una arista.</aside>
 </section>

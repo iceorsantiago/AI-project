@@ -1,5 +1,6 @@
 <section id="e3">
 <p class="eyebrow">Results · E3 · 17 cases</p>
+<div class="brand"><svg aria-label="StackScout logo" width="120" height="120" viewBox="0 0 120 120"><path d="M52 34L36 14L24 20M50 40L26 32L12 42M50 46L26 56L14 74M53 52L36 74L30 98M68 34L84 14L96 20M70 40L94 32L108 42M70 46L94 56L106 74M67 52L84 74L90 98" fill="none" stroke="#A31621" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="60" cy="38" r="12" fill="#A31621"/><circle cx="60" cy="74" r="28" fill="#A31621"/><circle cx="60" cy="74" r="17" fill="none" stroke="#F8F1EF" stroke-width="4"/><circle cx="60" cy="74" r="6" fill="#F8F1EF"/></svg><p class="word">StackScout</p></div>
 <h2>The plain chain routes best; the agent adds safety and a human</h2>
 <table>
 <tr><th>Design</th><th>Success rate</th><th>LLM calls / case</th><th>Latency / case</th></tr>
@@ -8,6 +9,6 @@
 <tr><td>B · LangGraph agent, memory of labelled decisions only</td><td class="num">0.529</td><td class="num">2.5</td><td class="num">8.0 s</td></tr>
 </table>
 <div class="spacer"></div>
-<p>Memory, as built, hurts routing: similarity search over number strings finds poor matches and the model copies their reasons. The agent’s value is elsewhere: the retry loop, the question and pause for the biologist, and the report.</p>
+<p class="takeaway fragment">Memory, as built, hurts routing: similarity search over number strings finds poor matches and the model copies their reasons. The agent’s value is elsewhere: the retry loop, the question and pause for the biologist, and the report.</p>
 <aside>E3: comparamos la cadena simple con el agente completo. La cadena es la más exacta, 76,5 %, con una llamada por caso. El agente hace unas 2,5 llamadas y tarda 8 segundos porque además escribe preguntas y el reporte. Con memoria de sus propias decisiones baja a 70,6 %, y con memoria solo de decisiones etiquetadas baja a 52,9 %: la búsqueda por embeddings sobre texto con números trae casos poco parecidos y el modelo copia sus razones. Conclusión honesta: la memoria tal como está no ayuda a clasificar; el valor del agente es el reintento, la pausa para la bióloga y el reporte.</aside>
 </section>

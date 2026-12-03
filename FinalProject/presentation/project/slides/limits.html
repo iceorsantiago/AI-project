@@ -1,9 +1,11 @@
 <section id="limits">
-<p class="eyebrow">Discussion</p>
-<h2>Limitations and next steps</h2>
-<div class="cards two">
-<div class="card"><h3>Limitations</h3><p>Real series are assumed accepted, since she kept them; only one is labelled reshoot. The ask and reshoot cases are built from real frames, not found faults.</p><p>17 cases from 2 specimens. The model runs partly on the CPU of a 6 GB GPU laptop.</p></div>
-<div class="card"><h3>Next steps</h3><p>Her accept/reject label for every series, and more specimens.</p><p>Call PICOLAY for the “stack” route, a vision model to spot defects, and a Streamlit page for her answers.</p></div>
+<p class="eyebrow">Discussion · limitations and roadmap</p>
+<div class="brand"><svg aria-label="StackScout logo" width="120" height="120" viewBox="0 0 120 120"><path d="M52 34L36 14L24 20M50 40L26 32L12 42M50 46L26 56L14 74M53 52L36 74L30 98M68 34L84 14L96 20M70 40L94 32L108 42M70 46L94 56L106 74M67 52L84 74L90 98" fill="none" stroke="#A31621" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="60" cy="38" r="12" fill="#A31621"/><circle cx="60" cy="74" r="28" fill="#A31621"/><circle cx="60" cy="74" r="17" fill="none" stroke="#F8F1EF" stroke-width="4"/><circle cx="60" cy="74" r="6" fill="#F8F1EF"/></svg><p class="word">StackScout</p></div>
+<h2>Honest limits, clear next steps</h2>
+<div class="cards">
+<div class="card"><p class="req">Limitations</p><h3>Small, partly built test set</h3><p>17 cases from 2 specimens; one case moves accuracy about 6 points. Real series are assumed accepted; ask and reshoot cases are built from real frames.</p></div>
+<div class="card"><p class="req">Roadmap</p><h3>From triage to pipeline</h3><p>A shot-count rule before the LLM for short series, her label for every series, PICOLAY called on the stack route, a vision model for defects.</p></div>
+<div class="card"><p class="req">Who else could use it</p><h3>Anyone who focus-stacks</h3><p>Collection digitization, entomology labs and macro photographers face the same check. It runs offline on a laptop: no API costs, photos stay local.</p></div>
 </div>
-<aside>Limitaciones: asumimos que las series reales están aceptadas porque la bióloga las guardó, y los casos de preguntar y repetir están construidos a partir de fotos reales, no son fallos encontrados. El set es pequeño. Siguientes pasos: sus etiquetas para todas las series, más especímenes, lanzar PICOLAY en la ruta stack y una interfaz para que ella responda.</aside>
+<aside>Limitaciones: el set es pequeño, 17 casos de dos especímenes, y un caso mueve la exactitud unos 6 puntos; asumimos que las series reales están aceptadas y los casos de preguntar y repetir se construyen a partir de fotos reales. Hoja de ruta: una regla de número de fotos antes del LLM para las series cortas, que es justo nuestro error sistemático; etiquetas de la bióloga para todas las series; llamar a PICOLAY en la ruta apilar; y un modelo de visión para defectos. Y como producto: cualquiera que haga focus stacking tiene este problema, desde la digitalización de colecciones hasta fotógrafos macro, y corre sin conexión en una laptop, sin costo de API y sin sacar las fotos de la máquina.</aside>
 </section>

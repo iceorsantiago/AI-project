@@ -1,0 +1,56 @@
+<section id="live" class="dark">
+<p class="eyebrow">Live replay · 17 test cases · router chain, few-shot, T 0.1</p>
+<h2>Watch it triage the test set</h2>
+<x-embed style="position:absolute; left:128px; top:330px; width:1664px; height:600px;"><!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:transparent;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#F8F1EF;overflow:hidden}
+#wrap{display:grid;grid-template-columns:1fr 560px;gap:32px;height:100%}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:12px}
+.t{border:2px solid #5A2A30;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;justify-content:center;gap:2px;background:#3A1217;opacity:.45;transition:all .35s ease;cursor:pointer}
+.t .a{font-size:24px;font-weight:600;white-space:nowrap}
+.t .b{font-size:24px;color:#E0B9B9;white-space:nowrap}
+.t.cur{opacity:1;border-color:#F5B971;background:#4A1A20;transform:scale(1.04)}
+.t.ok{opacity:1;border-color:#2D7D68;background:#173A32}
+.t.bad{opacity:1;border-color:#E07A62;background:#4A1E18}
+#panel{background:#4A0E14;border-radius:18px;padding:30px 34px;display:flex;flex-direction:column;gap:16px}
+.lab{font-size:24px;letter-spacing:.1em;text-transform:uppercase;color:#F5B971;font-weight:600}
+#name{font-size:32px;font-weight:700;line-height:1.2;min-height:78px}
+.row{display:grid;grid-template-columns:150px 1fr 90px;align-items:center;gap:14px;font-size:24px}
+.bar{height:18px;background:#2A0A0E;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#F5B971;border-radius:9px;transition:width .5s ease}
+.v{text-align:right;font-variant-numeric:tabular-nums}
+.routes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:4px}
+.rt{border-radius:12px;padding:12px 16px;background:#2A0A0E}
+.rt .k{font-size:24px;color:#E0B9B9}
+.rt .r{font-size:32px;font-weight:700}
+.stack{color:#7FD1B9}.ask{color:#F5B971}.reshoot{color:#FFB4A2}
+#tally{margin-top:auto;display:flex;align-items:baseline;gap:14px}
+#score{font-size:72px;font-weight:800;font-variant-numeric:tabular-nums}
+#tnote{font-size:24px;color:#F0D5D5;line-height:1.3}
+</style></head><body><div id="wrap"><div id="grid"></div>
+<div id="panel"><p class="lab" id="cnt">Case 0 / 17</p><p id="name">Loading the test set…</p>
+<div class="row"><span>Shots</span><div class="bar"><i id="b1"></i></div><span class="v" id="v1">–</span></div>
+<div class="row"><span>Coverage</span><div class="bar"><i id="b2"></i></div><span class="v" id="v2">–</span></div>
+<div class="row"><span>Jumps</span><div class="bar"><i id="b3"></i></div><span class="v" id="v3">–</span></div>
+<div class="routes"><div class="rt"><p class="k">Expected</p><p class="r" id="exp">–</p></div><div class="rt"><p class="k">StackScout</p><p class="r" id="got">–</p></div></div>
+<div id="tally"><span id="score">0/0</span><span id="tnote">correct so far</span></div></div></div>
+<script>
+const C=[["spider","05758","real","reshoot","stack",5,.12,0],["spider","05758","mixed","ask","ask",12,.2,1],["spider","08365","real","stack","stack",36,.12,0],["spider","08365","partial","reshoot","reshoot",6,.11,0],["spider","08365","mixed","ask","ask",40,.19,1],["spider","08456","real","stack","stack",43,.48,0],["spider","08456","partial","reshoot","stack",6,.47,0],["spider","08456","mixed","ask","ask",44,.52,1],["beetle","02273","real","stack","stack",46,.16,0],["beetle","02273","partial","reshoot","reshoot",6,.09,0],["beetle","02273","mixed","ask","ask",40,.3,2],["beetle","02507","real","stack","stack",33,.31,0],["beetle","02507","partial","reshoot","stack",5,.23,0],["beetle","02507","mixed","ask","ask",32,.27,3],["beetle","04839","real","stack","stack",32,.2,0],["beetle","04839","partial","reshoot","stack",5,.22,0],["beetle","04839","mixed","ask","ask",19,.3,1]];
+const g=document.getElementById("grid"),$=id=>document.getElementById(id);
+const T=C.map((c,i)=>{const d=document.createElement("div");d.className="t";d.innerHTML=`<span class="a">${c[0][0].toUpperCase()+c[0].slice(1)} · ${c[2]}</span><span class="b">run ${c[1]}</span>`;d.onclick=()=>{stop=true;show(i,true)};g.appendChild(d);return d});
+let stop=false,k=0,ok=0;
+function show(i,manual){const c=C[i],hit=c[3]===c[4];
+T.forEach((t,j)=>t.classList.toggle("cur",j===i));
+$("cnt").textContent=`Case ${i+1} / 17`;$("name").textContent=`${c[0][0].toUpperCase()+c[0].slice(1)} · run ${c[1]} · ${c[2]}`;
+$("b1").style.width=Math.min(100,c[5]/46*100)+"%";$("v1").textContent=c[5];
+$("b2").style.width=Math.min(100,c[6]/.55*100)+"%";$("v2").textContent=c[6].toFixed(2);
+$("b3").style.width=Math.min(100,c[7]/3*100)+"%";$("v3").textContent=c[7];
+$("exp").textContent=c[3];$("exp").className="r "+c[3];
+$("got").textContent=c[4]+(hit?"  ✓":"  ✗");$("got").className="r "+c[4];
+if(!manual){T[i].classList.add(hit?"ok":"bad");if(hit)ok++;$("score").textContent=`${ok}/${i+1}`}}
+function tick(){if(stop)return;if(k<C.length){show(k,false);k++;setTimeout(tick,1150)}else{T.forEach(t=>t.classList.remove("cur"));$("cnt").textContent="Done · 17 / 17";$("name").textContent="Accuracy 0.765";$("tnote").textContent="all 4 misses: 5–6-shot series sent to stack"}}
+setTimeout(tick,700);
+</script></body></html></x-embed>
+<aside>Esta es una reproducción de nuestro set de prueba: los 17 casos reales, con las medidas de cada uno, la ruta esperada y la que eligió el router, tomadas del archivo de predicciones de la evaluación. Verde es acierto, rojo es error. Termina en 13 de 17, exactitud 0,765. Fíjense en los rojos: los cuatro son series cortas, de 5 o 6 fotos, que debían repetirse y el modelo mandó a apilar. Ese es nuestro error sistemático y lo analizamos más adelante.</aside>
+</section>
