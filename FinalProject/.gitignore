@@ -4,5 +4,6 @@ chat_stacks.txt
 __pycache__/
 .venv/
 memory.json
+memory.json.lock
 data/
 data

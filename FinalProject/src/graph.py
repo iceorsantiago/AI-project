@@ -164,12 +164,19 @@ def build(router=None, memory: DecisionMemory | None = None, checkpointer=None, 
 
     def human(state: State) -> State:                # R12: human in the loop (graph pauses here)
         last, i = state["decisions"][-1], state["idx"]
-        answer = str(interrupt({"series": last["series"], "question": last["question"]})).strip().lower()
-        final = "stack" if answer.startswith(("s", "a", "y")) else "reshoot"   # stack/apilar/yes
+        answer = str(interrupt({"series": last["series"], "question": last["question"]})).strip()
+        choice, _, note = answer.partition(":")
+        choice = choice.strip().lower()
+        note = note.strip()
+        if choice == "pending":
+            return _update_last(state, human_answer=answer.lower(), final_route="ask",
+                                action="pending human review")
+
+        final = "stack" if choice.startswith(("s", "a", "y")) else "reshoot"   # stack/apilar/yes
         if memory:
-            memory.remember(state["features"][i], final, "biologist")
+            memory.remember(state["features"][i], final, "biologist", note=note)
         log(f"[human] {last['series']}: biologist -> {final}")
-        return _update_last(state, human_answer=answer, final_route=final,
+        return _update_last(state, human_answer=answer.lower(), final_route=final, biologist_note=note,
                             action="queued for PICOLAY" if final == "stack" else "added to reshoot list")
 
     def skip(state: State) -> State:

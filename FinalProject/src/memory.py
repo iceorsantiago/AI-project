@@ -1,16 +1,12 @@
-"""Vector memory (R6): past routing decisions, kept across series and across runs.
-
-Every decision (and every answer the biologist gives in the human-in-the-loop step) is embedded
-with an open embedding model through Ollama and stored in a LangChain vector store, saved to
-memory.json. Before routing a new series, the router retrieves the k most similar past
-decisions and sees them in its prompt.
-"""
+"""Persist labelled decisions and retrieve similar cases for the router."""
 from __future__ import annotations
 
 import json
 import os
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
+from filelock import FileLock
 from langchain_core.vectorstores import InMemoryVectorStore
 from langchain_ollama import OllamaEmbeddings
 
@@ -25,23 +21,42 @@ def describe(f: dict) -> str:
 
 class DecisionMemory:
     def __init__(self, path: Path | None = DEFAULT_PATH):
-        self.path = path
-        emb = OllamaEmbeddings(model=EMBED_MODEL)
-        if path and Path(path).exists():
-            self.store = InMemoryVectorStore.load(str(path), emb)
-        else:
-            self.store = InMemoryVectorStore(emb)
-        self.n = len(self.store.store)
+        self.path = Path(path) if path is not None else None
+        self.embeddings = OllamaEmbeddings(model=EMBED_MODEL)
+        self.store = InMemoryVectorStore(self.embeddings)
+
+    def _load(self) -> InMemoryVectorStore:
+        if self.path is None:
+            return self.store
+        if self.path.exists():
+            return InMemoryVectorStore.load(str(self.path), self.embeddings)
+        return InMemoryVectorStore(self.embeddings)
 
     def recall(self, features: dict, k: int = 3) -> str:
-        if self.n == 0:
+        store = self._load()
+        if not store.store:
             return "none yet"
-        docs = self.store.similarity_search(describe(features), k=min(k, self.n))
-        return "\n".join(f"- {d.page_content} -> {d.metadata['route']} ({d.metadata['source']})" for d in docs)
+        docs = store.similarity_search(describe(features), k=min(k, len(store.store)))
+        return "\n".join(
+            f"- {d.page_content} -> {d.metadata['route']} ({d.metadata['source']})"
+            + (f" (note: {d.metadata['note']})" if d.metadata.get("note") else "")
+            for d in docs
+        )
 
-    def remember(self, features: dict, route: str, source: str = "agent") -> None:
-        self.store.add_texts([describe(features)], metadatas=[{"route": route, "source": source,
-                                                               "features": json.dumps(features)}])
-        self.n += 1
-        if self.path:
-            self.store.dump(str(self.path))
+    def remember(self, features: dict, route: str, source: str = "agent", *, note: str = "") -> None:
+        metadata = {"route": route, "source": source, "features": json.dumps(features), "note": note}
+        texts = [describe(features)]
+        if self.path is None:
+            self.store.add_texts(texts, metadatas=[metadata])
+            return
+
+        with FileLock(f"{self.path}.lock", timeout=30):
+            store = self._load()
+            store.add_texts(texts, metadatas=[metadata])
+            with NamedTemporaryFile(dir=self.path.parent, delete=False) as file:
+                temporary_path = Path(file.name)
+            try:
+                store.dump(str(temporary_path))
+                temporary_path.replace(self.path)
+            finally:
+                temporary_path.unlink(missing_ok=True)

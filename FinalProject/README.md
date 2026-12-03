@@ -15,6 +15,18 @@ A specimen folder holds one sub-folder of JPGs per series, or loose JPGs that ar
 series by EXIF time (a pause > 20 s starts a new series). Use another model with
 `STACKSCOUT_MODEL=<ollama model>`.
 
+## Browser interface
+
+With Ollama running and the dependencies installed, start Streamlit from the project root:
+
+```powershell
+python -m streamlit run src/app.py --server.address 127.0.0.1
+```
+
+Choose a specimen folder or paste its path. Review the photos when a series needs a human
+decision, then download the report or decision table. Both the browser and command-line
+interfaces reuse human decisions from the local `memory.json` file.
+
 ## Workflow (LangGraph, `src/graph.py`)
 ```
 segment → analyze ─(no series)──────────────────────────────► report → END
@@ -41,7 +53,7 @@ segment → analyze ─(no series)───────────────�
 | R10 open LLM | Qwen2.5 7B Q4 via Ollama, no paid APIs |
 | R11 parameters | router deterministic (T 0.1, top-p 0.9, top-k 20): same series → same route; question/report balanced (T 0.6, 0.9, 40): natural text for a person. Measured in E1 |
 | R12 advanced | human-in-the-loop: LangGraph `interrupt` in the `human` node, resumed with `Command(resume=...)` |
-| R13 UI | clean CLI (`--interactive`) |
+| R13 UI | Streamlit (`src/app.py`) and CLI (`--interactive`) |
 
 ## Evaluation (`eval/`)
 - `make_test_cases.py <data folder>` builds the test set from real series: each real series
