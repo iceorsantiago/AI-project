@@ -1,7 +1,7 @@
-langchain-core
-langchain-ollama
-langgraph
-pydantic
-opencv-python
-pillow
-numpy
+langchain-core>=1.8
+langchain-ollama>=1.2
+langgraph>=1.2
+pydantic>=2.10
+opencv-python-headless>=4.10
+pillow>=11
+numpy>=2.0

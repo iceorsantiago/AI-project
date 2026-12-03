@@ -1,0 +1,17 @@
+17 cases, model qwen2.5:7b: Counter({'reshoot': 6, 'ask': 6, 'stack': 5})
+[E1] deterministic run 1: acc 0.76
+[E1] deterministic run 2: acc 0.76
+[E1] deterministic run 3: acc 0.76
+[E1] balanced run 1: acc 0.76
+[E1] balanced run 2: acc 0.71
+[E1] balanced run 3: acc 0.76
+[E1] creative run 1: acc 0.71
+[E1] creative run 2: acc 0.71
+[E1] creative run 3: acc 0.76
+[E2] zero: acc 0.59, 2.36 s
+[E2] few: acc 0.77, 2.81 s
+[E2] cot: acc 0.77, 4.12 s
+[E3] chain: {'design': 'A: LCEL chain (router only)', 'success_rate': 0.765, 'llm_calls_per_case': 1.0, 'latency_s': 2.64}
+[E3] agent: {'design': 'B: LangGraph agent (retry + memory + ask/report)', 'success_rate': 0.706, 'llm_calls_per_case': 2.41, 'latency_s': 8.04}
+
+written to /home/icepur/Documents/Academic/Intelligent Agents/FinalProject/eval/results/results.md (754 s)

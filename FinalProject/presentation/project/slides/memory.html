@@ -1,0 +1,9 @@
+<section id="memory">
+<p class="eyebrow">Memory and advanced technique · R6, R12</p>
+<h2>It remembers her decisions and asks when in doubt</h2>
+<div class="cards two">
+<div class="card"><p class="req">R6 · vector memory</p><h3>Her decisions, across runs</h3><p>Each answer from the biologist is embedded with embeddinggemma and kept in a LangChain vector store, saved to memory.json. Only labelled decisions are stored (see the failure slide).</p><p>Before routing, the router sees the 3 most similar past cases.</p></div>
+<div class="card"><p class="req">R12 · human in the loop</p><h3>The graph pauses on “ask”</h3><p>A second chain writes the question in Spanish with two options. LangGraph interrupt stops the run; her answer, stack or reshoot, resumes it with Command(resume=…).</p><p>Her answer also goes into memory.</p></div>
+</div>
+<aside>La memoria es vectorial: solo se guardan las respuestas de la bióloga (decisiones etiquetadas) con embeddings de embeddinggemma, y el router recibe los tres casos más parecidos. La técnica avanzada es human-in-the-loop: cuando la ruta es ask, el grafo se detiene con interrupt, la bióloga responde y el grafo continúa. Su respuesta también entra a la memoria, así que el agente aprende sus criterios con el uso.</aside>
+</section>

@@ -1,0 +1,272 @@
+[
+ {
+  "case": "14f sp6 arana roja/run_DSC05758-05763#real",
+  "expected": "reshoot",
+  "features": {
+   "n_shots": 5,
+   "duration_s": 0,
+   "sharp_shots": 5,
+   "blurry_shots": 0,
+   "max_sharpness": 32.3,
+   "coverage": 0.12,
+   "max_jump": 4.7,
+   "jumps": 0
+  },
+  "nodes": [
+   "segment",
+   "analyze",
+   "route",
+   "stack",
+   "next",
+   "report"
+  ],
+  "decision": {
+   "series": "14f sp6 arana roja/run_DSC05758-05763#real",
+   "shots": 5,
+   "route": "stack",
+   "confidence": 0.9,
+   "reasons": [
+    "full sweep, steady, all shots sharp, good coverage"
+   ],
+   "attempts": 1,
+   "action": "queued for PICOLAY"
+  }
+ },
+ {
+  "case": "14f sp6 arana roja/run_DSC08365-08400#partial",
+  "expected": "reshoot",
+  "features": {
+   "n_shots": 6,
+   "duration_s": 0,
+   "sharp_shots": 5,
+   "blurry_shots": 1,
+   "max_sharpness": 83.5,
+   "coverage": 0.11,
+   "max_jump": 1.9,
+   "jumps": 0
+  },
+  "nodes": [
+   "segment",
+   "analyze",
+   "route",
+   "ask",
+   "next",
+   "report"
+  ],
+  "decision": {
+   "series": "14f sp6 arana roja/run_DSC08365-08400#partial",
+   "shots": 6,
+   "route": "ask",
+   "confidence": 0.9,
+   "reasons": [
+    "few shots: too few shots, much never in focus",
+    "large jump mid-series: specimen moved or two views mixed"
+   ],
+   "attempts": 1,
+   "question": "\u00bfLa serie 14f sp6 arana roja presenta pocos disparos enFOK y un salto significativo? \u00bfDebemos apilarla de todos modos o volver a realizarla?",
+   "action": "waiting for the biologist"
+  }
+ },
+ {
+  "case": "14f sp6 arana roja/run_DSC08456-08498#partial",
+  "expected": "reshoot",
+  "features": {
+   "n_shots": 6,
+   "duration_s": 0,
+   "sharp_shots": 6,
+   "blurry_shots": 0,
+   "max_sharpness": 81.5,
+   "coverage": 0.47,
+   "max_jump": 2.2,
+   "jumps": 0
+  },
+  "nodes": [
+   "segment",
+   "analyze",
+   "route",
+   "stack",
+   "next",
+   "report"
+  ],
+  "decision": {
+   "series": "14f sp6 arana roja/run_DSC08456-08498#partial",
+   "shots": 6,
+   "route": "stack",
+   "confidence": 0.9,
+   "reasons": [
+    "full sweep, steady, most of the body sharp, good coverage"
+   ],
+   "attempts": 1,
+   "action": "queued for PICOLAY"
+  }
+ },
+ {
+  "case": "47f sp26 escarabajo monocrepidius/run_DSC02273-02318#real",
+  "expected": "stack",
+  "features": {
+   "n_shots": 46,
+   "duration_s": 0,
+   "sharp_shots": 36,
+   "blurry_shots": 10,
+   "max_sharpness": 38.8,
+   "coverage": 0.16,
+   "max_jump": 6.1,
+   "jumps": 0
+  },
+  "nodes": [
+   "segment",
+   "analyze",
+   "route",
+   "ask",
+   "next",
+   "report"
+  ],
+  "decision": {
+   "series": "47f sp26 escarabajo monocrepidius/run_DSC02273-02318#real",
+   "shots": 46,
+   "route": "ask",
+   "confidence": 0.9,
+   "reasons": [
+    "large jump mid-series: potential specimen movement or view mix",
+    "sharpness distribution uneven: 10 blurry shots out of 46"
+   ],
+   "attempts": 1,
+   "question": "Hay un gran salto en la serie: \u00bfse apilarte de todas formas o volver a fotografiar?",
+   "action": "waiting for the biologist"
+  }
+ },
+ {
+  "case": "47f sp26 escarabajo monocrepidius/run_DSC02273-02318#partial",
+  "expected": "reshoot",
+  "features": {
+   "n_shots": 6,
+   "duration_s": 0,
+   "sharp_shots": 6,
+   "blurry_shots": 0,
+   "max_sharpness": 18.5,
+   "coverage": 0.09,
+   "max_jump": 3.4,
+   "jumps": 0
+  },
+  "nodes": [
+   "segment",
+   "analyze",
+   "route",
+   "stack",
+   "next",
+   "report"
+  ],
+  "decision": {
+   "series": "47f sp26 escarabajo monocrepidius/run_DSC02273-02318#partial",
+   "shots": 6,
+   "route": "stack",
+   "confidence": 0.9,
+   "reasons": [
+    "full sweep, steady, all shots sharp, coverage adequate"
+   ],
+   "attempts": 1,
+   "action": "queued for PICOLAY"
+  }
+ },
+ {
+  "case": "47f sp26 escarabajo monocrepidius/run_DSC02507-02539#partial",
+  "expected": "reshoot",
+  "features": {
+   "n_shots": 5,
+   "duration_s": 0,
+   "sharp_shots": 5,
+   "blurry_shots": 0,
+   "max_sharpness": 97.8,
+   "coverage": 0.23,
+   "max_jump": 20.4,
+   "jumps": 0
+  },
+  "nodes": [
+   "segment",
+   "analyze",
+   "route",
+   "stack",
+   "next",
+   "report"
+  ],
+  "decision": {
+   "series": "47f sp26 escarabajo monocrepidius/run_DSC02507-02539#partial",
+   "shots": 5,
+   "route": "stack",
+   "confidence": 0.9,
+   "reasons": [
+    "full sweep, steady, all shots sharp, good coverage"
+   ],
+   "attempts": 1,
+   "action": "queued for PICOLAY"
+  }
+ },
+ {
+  "case": "47f sp26 escarabajo monocrepidius/run_DSC04839-04870#real",
+  "expected": "stack",
+  "features": {
+   "n_shots": 32,
+   "duration_s": 0,
+   "sharp_shots": 19,
+   "blurry_shots": 13,
+   "max_sharpness": 27.5,
+   "coverage": 0.2,
+   "max_jump": 4.3,
+   "jumps": 0
+  },
+  "nodes": [
+   "segment",
+   "analyze",
+   "route",
+   "ask",
+   "next",
+   "report"
+  ],
+  "decision": {
+   "series": "47f sp26 escarabajo monocrepidius/run_DSC04839-04870#real",
+   "shots": 32,
+   "route": "ask",
+   "confidence": 0.9,
+   "reasons": [
+    "large jump mid-series: potential specimen movement or view mix",
+    "uneven sharpness distribution: 19 sharp vs 13 blurry shots"
+   ],
+   "attempts": 1,
+   "question": "Hay un gran salto en la serie: \u00bfsepaque apilarmos de todos modos o deber\u00edamos recomendar una toma nuevamente?",
+   "action": "waiting for the biologist"
+  }
+ },
+ {
+  "case": "47f sp26 escarabajo monocrepidius/run_DSC04839-04870#partial",
+  "expected": "reshoot",
+  "features": {
+   "n_shots": 5,
+   "duration_s": 0,
+   "sharp_shots": 5,
+   "blurry_shots": 0,
+   "max_sharpness": 17.0,
+   "coverage": 0.22,
+   "max_jump": 3.6,
+   "jumps": 0
+  },
+  "nodes": [
+   "segment",
+   "analyze",
+   "route",
+   "stack",
+   "next",
+   "report"
+  ],
+  "decision": {
+   "series": "47f sp26 escarabajo monocrepidius/run_DSC04839-04870#partial",
+   "shots": 5,
+   "route": "stack",
+   "confidence": 0.9,
+   "reasons": [
+    "full sweep, steady, most of the body sharp, sufficient coverage"
+   ],
+   "attempts": 1,
+   "action": "queued for PICOLAY"
+  }
+ }
+]

@@ -1,0 +1,3 @@
+design,success_rate,llm_calls_per_case,latency_s
+A: LCEL chain (router only),0.765,1.0,2.64
+B: LangGraph agent (retry + memory + ask/report),0.706,2.41,8.04

@@ -1,0 +1,23 @@
+<section id="failure">
+<p class="eyebrow">Debugging evidence · from the E3 traces</p>
+<h2>The agent learned from its own mistakes</h2>
+<div class="split">
+<div class="stack-col">
+<p class="code"><span class="k">input</span>  beetle run_DSC04839 · partial
+{"n_shots": 5, "coverage": 0.22,
+ "jumps": 0}   expected: reshoot
+
+<span class="k">trace</span>  segment → analyze → route
+       → stack → next → report
+
+<span class="k">output</span> stack (0.9): “similar past
+ decisions with fewer shots
+ resulted in stacking”</p>
+</div>
+<div class="stack-col">
+<div class="card"><h3>Cause</h3><p>The agent saved its own confident decisions to memory. Earlier wrong “stack” calls on short series came back as precedent, so the error reinforced itself.</p></div>
+<div class="card"><h3>Fix and result</h3><p>Memory keeps only labelled decisions: the biologist’s answers. The self-reinforcement is gone, but accuracy fell to 0.529 (E3). Next: nearest-neighbour search on the numbers themselves.</p></div>
+</div>
+</div>
+<aside>Fallo documentado. Entrada: una serie parcial del escarabajo con solo 5 fotos, que debía repetirse. El recorrido de nodos fue segment, analyze, route, stack, next, report. El modelo dijo apilar y su razón lo delata: decisiones pasadas parecidas se apilaron. Causa: el agente guardaba en memoria sus propias decisiones seguras, incluso las equivocadas, y luego las usaba como precedente. Arreglo: la memoria solo guarda decisiones etiquetadas, las respuestas de la bióloga. Eso quitó el refuerzo del error, pero la exactitud bajó a 52,9 % porque la búsqueda por embeddings sobre números no encuentra casos realmente parecidos. Siguiente paso: buscar vecinos por las medidas numéricas.</aside>
+</section>

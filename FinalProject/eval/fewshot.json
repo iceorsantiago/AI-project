@@ -1,0 +1,50 @@
+[
+ {
+  "input": {
+   "n_shots": 19,
+   "sharp_shots": 18,
+   "blurry_shots": 1,
+   "coverage": 0.12,
+   "jumps": 0
+  },
+  "output": {
+   "route": "stack",
+   "confidence": 0.9,
+   "reasons": [
+    "full sweep, steady, most of the body sharp"
+   ]
+  }
+ },
+ {
+  "input": {
+   "n_shots": 3,
+   "sharp_shots": 3,
+   "blurry_shots": 0,
+   "coverage": 0.09,
+   "jumps": 0
+  },
+  "output": {
+   "route": "reshoot",
+   "confidence": 0.9,
+   "reasons": [
+    "sweep stopped early: too few shots, much never in focus"
+   ]
+  }
+ },
+ {
+  "input": {
+   "n_shots": 27,
+   "sharp_shots": 18,
+   "blurry_shots": 9,
+   "coverage": 0.14,
+   "jumps": 1
+  },
+  "output": {
+   "route": "ask",
+   "confidence": 0.9,
+   "reasons": [
+    "large jump mid-series: specimen moved or two views mixed"
+   ]
+  }
+ }
+]

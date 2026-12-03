@@ -1,0 +1,23 @@
+<section id="measure">
+<p class="eyebrow">Tools and parallel chain · R4, R8</p>
+<h2>Three measurements per series, run in parallel</h2>
+<div class="split">
+<div class="stack-col">
+<div class="card"><h3>exif_stats</h3><p>number of shots and capture time span</p></div>
+<div class="card"><h3>focus_stats</h3><p>Laplacian sharpness per shot (1/8 resolution) and coverage: share of the frame sharp in at least one shot</p></div>
+<div class="card"><h3>motion_stats</h3><p>difference between consecutive frames; a large jump means the specimen moved or two views are mixed</p></div>
+</div>
+<div class="stack-col">
+<p class="code"><span class="k">RunnableParallel</span>(exif, focus, motion)
+  | merge → one JSON
+
+{"n_shots": 40,
+ "sharp_shots": 19,
+ "coverage": 0.30,
+ "max_jump": 20.9,
+ "jumps": 2}</p>
+<p class="note">Real measurement: beetle sp26, a series mixed with another view. Two large jumps.</p>
+</div>
+</div>
+<aside>Las herramientas son funciones de Python con OpenCV. Las tres corren en paralelo con RunnableParallel y sus resultados se combinan en un solo JSON, que es lo que ve el LLM. El ejemplo es real: una serie del escarabajo mezclada con otra vista; motion_stats detecta dos saltos grandes.</aside>
+</section>

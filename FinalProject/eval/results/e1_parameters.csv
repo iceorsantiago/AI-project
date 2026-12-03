@@ -1,0 +1,4 @@
+config,temperature,top_p,top_k,acc_mean,acc_sd,acc_runs,consistency_3_runs,invalid_json,latency_s
+deterministic,0.1,0.9,20,0.765,0.0,0.76 / 0.76 / 0.76,1.0,0,2.76
+balanced,0.6,0.9,40,0.745,0.028,0.76 / 0.71 / 0.76,0.941,0,2.73
+creative,1.0,0.95,100,0.725,0.028,0.71 / 0.71 / 0.76,0.941,0,2.64

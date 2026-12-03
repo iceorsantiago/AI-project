@@ -1,0 +1,13 @@
+<section id="e3">
+<p class="eyebrow">Results · E3 · 17 cases</p>
+<h2>The plain chain routes best; the agent adds safety and a human</h2>
+<table>
+<tr><th>Design</th><th>Success rate</th><th>LLM calls / case</th><th>Latency / case</th></tr>
+<tr class="best"><td>A · LCEL chain, router only</td><td class="num">0.765</td><td class="num">1.0</td><td class="num">2.6 s</td></tr>
+<tr><td>B · LangGraph agent, memory of its own decisions</td><td class="num">0.706</td><td class="num">2.4</td><td class="num">8.0 s</td></tr>
+<tr><td>B · LangGraph agent, memory of labelled decisions only</td><td class="num">0.529</td><td class="num">2.5</td><td class="num">8.0 s</td></tr>
+</table>
+<div class="spacer"></div>
+<p>Memory, as built, hurts routing: similarity search over number strings finds poor matches and the model copies their reasons. The agent’s value is elsewhere: the retry loop, the question and pause for the biologist, and the report.</p>
+<aside>E3: comparamos la cadena simple con el agente completo. La cadena es la más exacta, 76,5 %, con una llamada por caso. El agente hace unas 2,5 llamadas y tarda 8 segundos porque además escribe preguntas y el reporte. Con memoria de sus propias decisiones baja a 70,6 %, y con memoria solo de decisiones etiquetadas baja a 52,9 %: la búsqueda por embeddings sobre texto con números trae casos poco parecidos y el modelo copia sus razones. Conclusión honesta: la memoria tal como está no ayuda a clasificar; el valor del agente es el reintento, la pausa para la bióloga y el reporte.</aside>
+</section>

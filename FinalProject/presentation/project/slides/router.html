@@ -1,0 +1,22 @@
+<section id="router">
+<p class="eyebrow">Router · R1, R2, R3, R9</p>
+<h2>The LLM picks the route and says why</h2>
+<div class="split">
+<div class="stack-col">
+<p class="code">prompt <span class="k">|</span> ChatOllama(qwen2.5:7b)
+       <span class="k">|</span> PydanticOutputParser</p>
+<p>Three ChatPromptTemplates: router, question, report, each with a system role, variables and an output format.</p>
+<p>Router prompt: 3 few-shot examples measured on a held-out series, plus the most similar past decisions from memory.</p>
+</div>
+<div class="stack-col">
+<p class="code">{"route": "ask",
+ "confidence": 0.6,
+ "reasons": [
+  "large jump mid-series:
+   specimen moved or
+   two views mixed"]}</p>
+<p class="note">Validated by a Pydantic model: route must be stack, ask or reshoot; confidence between 0 and 1.</p>
+</div>
+</div>
+<aside>El router es una cadena LCEL secuencial: prompt, modelo y parser de Pydantic. Hay tres plantillas de prompt. El prompt del router lleva tres ejemplos few-shot, medidos sobre una serie que no está en el test, y las decisiones pasadas más parecidas que salen de la memoria. La salida es JSON validado: si el modelo devuelve algo que no cumple el esquema, el grafo reintenta.</aside>
+</section>

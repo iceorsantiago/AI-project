@@ -1,0 +1,13 @@
+<section id="params">
+<p class="eyebrow">Parameter tuning · R10, R11</p>
+<h2>Each node gets the settings its job needs</h2>
+<table>
+<tr><th>Node</th><th>Temperature</th><th>Top-p</th><th>Top-k</th><th>Why</th></tr>
+<tr><td>route</td><td class="num">0.1</td><td class="num">0.9</td><td class="num">20</td><td>classification: the same series must get the same route</td></tr>
+<tr><td>question, report</td><td class="num">0.6</td><td class="num">0.9</td><td class="num">40</td><td>text for a person: natural wording, no invented facts</td></tr>
+<tr><td>creative (E1 only)</td><td class="num">1.0</td><td class="num">0.95</td><td class="num">100</td><td>tested to show what too much randomness does to routing</td></tr>
+</table>
+<div class="spacer"></div>
+<p>Open model only: Qwen2.5 7B (Q4) and embeddinggemma through Ollama, on a laptop with a 6 GB GPU. No paid APIs.</p>
+<aside>Los parámetros se eligen por nodo. El router es una clasificación: temperatura baja para que la misma serie reciba siempre la misma ruta. La pregunta y el reporte son texto para una persona: temperatura media para que suene natural sin inventar. La configuración creativa solo se usa en el experimento E1, para mostrar el efecto. Todo es modelo abierto vía Ollama, en la laptop.</aside>
+</section>

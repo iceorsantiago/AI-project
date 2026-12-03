@@ -1,0 +1,23 @@
+<section id="flow">
+<p class="eyebrow">System design · R5, R7</p>
+<h2>One LangGraph workflow with a typed shared state</h2>
+<div class="flow">
+<div class="node"><h3>segment</h3><p>finds the series: one folder each, or EXIF time gaps over 20 s</p></div>
+<x-shape kind="arrow-right" class="arrow"></x-shape>
+<div class="node n2"><h3>analyze</h3><p>RunnableParallel: EXIF, focus and motion tools</p></div>
+<x-shape kind="arrow-right" class="arrow"></x-shape>
+<div class="node llm n3"><h3>route · LLM</h3><p>few-shot + memory → Pydantic JSON; invalid → retry ≤ 2</p></div>
+<x-shape kind="arrow-right" class="arrow"></x-shape>
+<div class="routes">
+<p class="route s">stack → PICOLAY queue</p>
+<p class="route a">ask → question → human</p>
+<p class="route r">reshoot → list</p>
+<p class="route x">skip (3 bad JSON)</p>
+</div>
+<x-shape kind="arrow-right" class="arrow"></x-shape>
+<div class="node llm n5"><h3>report · LLM</h3><p>Markdown summary in Spanish for the biologist</p></div>
+</div>
+<div class="spacer"></div>
+<p>Loops: <b>next → route</b> until every series is done, and <b>route → route</b> on invalid JSON (the error is fed back). State: folder, series, features, idx, retries, error, decisions, report.</p>
+<aside>El grafo tiene 10 nodos y un estado tipado compartido. segment encuentra las series, analyze las mide con tres herramientas en paralelo, route es el LLM que decide con few-shot y memoria. La arista condicional elige entre stack, ask y reshoot; si el JSON es inválido vuelve a route hasta 2 veces mostrando el error, y si sigue fallando pasa a skip. ask genera una pregunta y, en modo interactivo, pausa el grafo para la bióloga. next avanza a la siguiente serie y report escribe el resumen.</aside>
+</section>

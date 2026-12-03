@@ -1,0 +1,174 @@
+[
+ {
+  "case": "14f sp6 arana roja/run_DSC05758-05763#real",
+  "expected": "reshoot",
+  "features": {
+   "n_shots": 5,
+   "duration_s": 0,
+   "sharp_shots": 5,
+   "blurry_shots": 0,
+   "max_sharpness": 32.3,
+   "coverage": 0.12,
+   "max_jump": 4.7,
+   "jumps": 0
+  },
+  "nodes": [
+   "segment",
+   "analyze",
+   "route",
+   "stack",
+   "next",
+   "report"
+  ],
+  "decision": {
+   "series": "14f sp6 arana roja/run_DSC05758-05763#real",
+   "shots": 5,
+   "route": "stack",
+   "confidence": 0.95,
+   "reasons": [
+    "full sweep, steady, all shots sharp",
+    "no jumps detected"
+   ],
+   "attempts": 1,
+   "action": "queued for PICOLAY"
+  }
+ },
+ {
+  "case": "14f sp6 arana roja/run_DSC08456-08498#partial",
+  "expected": "reshoot",
+  "features": {
+   "n_shots": 6,
+   "duration_s": 0,
+   "sharp_shots": 6,
+   "blurry_shots": 0,
+   "max_sharpness": 81.5,
+   "coverage": 0.47,
+   "max_jump": 2.2,
+   "jumps": 0
+  },
+  "nodes": [
+   "segment",
+   "analyze",
+   "route",
+   "stack",
+   "next",
+   "report"
+  ],
+  "decision": {
+   "series": "14f sp6 arana roja/run_DSC08456-08498#partial",
+   "shots": 6,
+   "route": "stack",
+   "confidence": 0.9,
+   "reasons": [
+    "consistent sharpness across shots",
+    "full coverage of the specimen",
+    "steady series with no large jumps"
+   ],
+   "attempts": 1,
+   "action": "queued for PICOLAY"
+  }
+ },
+ {
+  "case": "47f sp26 escarabajo monocrepidius/run_DSC02273-02318#real",
+  "expected": "stack",
+  "features": {
+   "n_shots": 46,
+   "duration_s": 0,
+   "sharp_shots": 36,
+   "blurry_shots": 10,
+   "max_sharpness": 38.8,
+   "coverage": 0.16,
+   "max_jump": 6.1,
+   "jumps": 0
+  },
+  "nodes": [
+   "segment",
+   "analyze",
+   "route",
+   "ask",
+   "next",
+   "report"
+  ],
+  "decision": {
+   "series": "47f sp26 escarabajo monocrepidius/run_DSC02273-02318#real",
+   "shots": 46,
+   "route": "ask",
+   "confidence": 0.9,
+   "reasons": [
+    "large jump in series: potential specimen movement or view mix",
+    "coverage is marginal: needs more sharp shots for better stacking"
+   ],
+   "attempts": 1,
+   "question": "\u00bfLa serie 47f sp26 del escarabajo monocrepidius presenta un gran salto en la calidad de las im\u00e1genes y una cobertura marginal, \u00bfse deber\u00edan pilastrar las im\u00e1genes existentes o volver a realizar el shooting?",
+   "action": "waiting for the biologist"
+  }
+ },
+ {
+  "case": "47f sp26 escarabajo monocrepidius/run_DSC02273-02318#partial",
+  "expected": "reshoot",
+  "features": {
+   "n_shots": 6,
+   "duration_s": 0,
+   "sharp_shots": 6,
+   "blurry_shots": 0,
+   "max_sharpness": 18.5,
+   "coverage": 0.09,
+   "max_jump": 3.4,
+   "jumps": 0
+  },
+  "nodes": [
+   "segment",
+   "analyze",
+   "route",
+   "stack",
+   "next",
+   "report"
+  ],
+  "decision": {
+   "series": "47f sp26 escarabajo monocrepidius/run_DSC02273-02318#partial",
+   "shots": 6,
+   "route": "stack",
+   "confidence": 0.9,
+   "reasons": [
+    "full sweep, steady, most of the body sharp",
+    "similar past decisions with full coverage and no jumps resulted in stacking"
+   ],
+   "attempts": 1,
+   "action": "queued for PICOLAY"
+  }
+ },
+ {
+  "case": "47f sp26 escarabajo monocrepidius/run_DSC04839-04870#partial",
+  "expected": "reshoot",
+  "features": {
+   "n_shots": 5,
+   "duration_s": 0,
+   "sharp_shots": 5,
+   "blurry_shots": 0,
+   "max_sharpness": 17.0,
+   "coverage": 0.22,
+   "max_jump": 3.6,
+   "jumps": 0
+  },
+  "nodes": [
+   "segment",
+   "analyze",
+   "route",
+   "stack",
+   "next",
+   "report"
+  ],
+  "decision": {
+   "series": "47f sp26 escarabajo monocrepidius/run_DSC04839-04870#partial",
+   "shots": 5,
+   "route": "stack",
+   "confidence": 0.9,
+   "reasons": [
+    "full sweep, steady, most of the body sharp",
+    "similar past decisions with fewer shots resulted in stacking"
+   ],
+   "attempts": 1,
+   "action": "queued for PICOLAY"
+  }
+ }
+]

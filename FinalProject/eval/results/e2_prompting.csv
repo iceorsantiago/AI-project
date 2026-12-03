@@ -1,0 +1,4 @@
+strategy,accuracy,invalid_json,latency_s
+zero-shot,0.588,0,2.36
+few-shot (3 ex.),0.765,0,2.81
+chain-of-thought,0.765,0,4.12

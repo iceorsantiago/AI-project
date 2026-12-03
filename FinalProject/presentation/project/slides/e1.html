@@ -1,0 +1,13 @@
+<section id="e1">
+<p class="eyebrow">Results · E1 · router, few-shot, 17 cases × 3 runs</p>
+<h2>Deterministic settings: most accurate and fully repeatable</h2>
+<table>
+<tr><th>Config</th><th>T / top-p / top-k</th><th>Accuracy (mean)</th><th>3 runs</th><th>Same answer in all 3 runs</th></tr>
+<tr class="best"><td>deterministic (chosen)</td><td class="num">0.1 / 0.9 / 20</td><td class="num">0.765</td><td class="num">0.76 0.76 0.76</td><td class="num">100%</td></tr>
+<tr><td>balanced</td><td class="num">0.6 / 0.9 / 40</td><td class="num">0.745</td><td class="num">0.76 0.71 0.76</td><td class="num">94%</td></tr>
+<tr><td>creative</td><td class="num">1.0 / 0.95 / 100</td><td class="num">0.725</td><td class="num">0.71 0.71 0.76</td><td class="num">94%</td></tr>
+</table>
+<div class="spacer"></div>
+<p>Every error is the same kind: 4 of 6 short series (5–6 frames, expected reshoot) were sent to stack. All 5 stack and all 6 ask cases were right. 0 invalid JSON in 153 calls; about 2.7 s per call.</p>
+<aside>E1: el mismo nodo router con tres configuraciones, tres veces cada una. La determinista tiene la mejor exactitud, 76,5 %, y da exactamente la misma respuesta en las tres corridas; las otras bajan y cambian de respuesta. Por eso el router usa temperatura 0,1. Todos los errores son del mismo tipo: series cortas, de 5 o 6 fotos, que deberían repetirse y el modelo manda a apilar. Ningún JSON inválido.</aside>
+</section>
